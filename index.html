@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Biblioteca</title>
+
+<style>
+    body {
+        font-family: Arial;
+        background: #111827;
+        color: white;
+        display: flex;
+        justify-content: center;
+        margin-top: 50px;
+    }
+
+    .box {
+        background: #1f2937;
+        padding: 20px;
+        border-radius: 10px;
+        width: 350px;
+    }
+
+    input {
+        width: 100%;
+        padding: 8px;
+        margin: 5px 0;
+        border-radius: 5px;
+        border: none;
+    }
+
+    button {
+        width: 100%;
+        padding: 10px;
+        margin-top: 10px;
+        border: none;
+        border-radius: 5px;
+        background: #22c55e;
+        cursor: pointer;
+        font-weight: bold;
+    }
+
+    li {
+        background: #374151;
+        margin-top: 10px;
+        padding: 10px;
+        border-radius: 5px;
+        display: flex;
+        justify-content: space-between;
+    }
+
+    .del {
+        background: red;
+        border: none;
+        color: white;
+        padding: 5px;
+        cursor: pointer;
+        border-radius: 5px;
+    }
+</style>
+</head>
+
+<body>
+
+<div class="box">
+    <h2>Biblioteca</h2>
+
+    <input id="titulo" placeholder="Título">
+    <input id="autor" placeholder="Autor">
+    <input id="genero" placeholder="Gênero">
+
+    <button onclick="controller.adicionar()">Adicionar</button>
+
+    <ul id="lista"></ul>
+</div>
+
+<script>
+/* ========= REPOSITORY ========= */
+const repository = {
+    dados: [],
+
+    listar() {
+        return this.dados;
+    },
+
+    adicionar(livro) {
+        this.dados.push(livro);
+    },
+
+    remover(index) {
+        this.dados.splice(index, 1);
+    }
+};
+
+/* ========= SERVICE ========= */
+const service = {
+    listar() {
+        return repository.listar();
+    },
+
+    adicionar(titulo, autor, genero) {
+        if (titulo.trim() === "" || autor.trim() === "" || genero.trim() === "") {
+            alert("Preencha tudo!");
+            return false;
+        }
+
+        repository.adicionar({ titulo, autor, genero });
+        return true;
+    },
+
+    remover(index) {
+        repository.remover(index);
+    }
+};
+
+/* ========= CONTROLLER ========= */
+const controller = {
+    listar() {
+        const lista = document.getElementById("lista");
+        lista.innerHTML = "";
+
+        service.listar().forEach((livro, i) => {
+            const li = document.createElement("li");
+
+            const texto = document.createElement("span");
+            texto.textContent = `${livro.titulo} - ${livro.autor} (${livro.genero})`;
+
+            const btn = document.createElement("button");
+            btn.textContent = "X";
+            btn.className = "del";
+            btn.onclick = () => controller.remover(i);
+
+            li.appendChild(texto);
+            li.appendChild(btn);
+
+            lista.appendChild(li);
+        });
+    },
+
+    adicionar() {
+        const titulo = document.getElementById("titulo").value;
+        const autor = document.getElementById("autor").value;
+        const genero = document.getElementById("genero").value;
+
+        const ok = service.adicionar(titulo, autor, genero);
+
+        if (ok) {
+            document.getElementById("titulo").value = "";
+            document.getElementById("autor").value = "";
+            document.getElementById("genero").value = "";
+            this.listar();
+        }
+    },
+
+    remover(index) {
+        service.remover(index);
+        this.listar();
+    }
+};
+
+controller.listar();
+</script>
+
+</body>
+</html>
